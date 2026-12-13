@@ -50,8 +50,9 @@ async function callProvider(p,env,prompt){
    response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+key},body:JSON.stringify({model,input:prompt,max_output_tokens:500})});
    data=await response.json();text=data.output_text||(data.output||[]).flatMap(o=>o.content||[]).map(c=>c.text||"").join("\n");
   }else{
-   const endpoint=p.url||(env[p.urlEnv]||"").replace(/\/$/,"")+"/chat/completions";
-   if(!endpoint||endpoint==="/chat/completions")return {name:p.name,status:"Needs endpoint",error:"Set "+p.urlEnv+" to your Model Studio compatible-mode chat-completions URL."};
+   let endpoint=p.url||(env[p.urlEnv]||"").replace(/\/$/,"");
+   if(!endpoint)return {name:p.name,status:"Needs endpoint",error:"Set "+p.urlEnv+" to your Model Studio compatible-mode endpoint URL."};
+   if(!endpoint.endsWith("/chat/completions"))endpoint+="/chat/completions";
    response=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+key},body:JSON.stringify({model,messages:[{role:"user",content:prompt}],max_tokens:500})});
    data=await response.json();text=data.choices?.[0]?.message?.content||"";
   }
