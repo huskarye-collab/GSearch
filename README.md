@@ -5,37 +5,33 @@ A Google-inspired search homepage with a multi-model AI Overview.
 ## Cloudflare setup
 Deploy this Worker with the `ASSETS` binding serving `index.html`. Add API credentials as **Worker secrets**, never in browser code or GitHub.
 
-Required secrets for all currently API-capable contributors:
-- `GEMINI_API_KEY` — Gemini + Google Search grounding
+Required secrets for all API-capable contributors:
+- `GEMINI_API_KEY` — Gemini + Google Search grounding; DeepMind is represented by this same Gemini response, not a duplicate call
 - `ANTHROPIC_API_KEY` — Claude
-- `OPENAI_API_KEY` — GPT, GPT-5, GPT-4 and GPT-3 model family
-- `XAI_API_KEY` — Grok
+- `OPENAI_API_KEY` — GPT and GPT-5
 - `DASHSCOPE_API_KEY` — Qwen
-- `QWEN_API_URL` — full DashScope/Model Studio compatible-mode chat-completions URL for your selected region/workspace
-- `META_MODEL_API_KEY` — Meta Model API (Muse)
-- `DEEPSEEK_API_KEY` — DeepSeek
+- `QWEN_API_URL` — normal text variable containing your DashScope/Model Studio compatible-mode chat-completions URL
+- `META_MODEL_API_KEY` — Meta AI (Muse Spark) and Meta Muse (Muse Wonder)
+- `NVIDIA_API_KEY` — NVIDIA AI 1 via NVIDIA NIM
 
 Optional model overrides:
 - `GPT_MODEL` (default `gpt-6.1-sol`)
 - `GPT5_MODEL` (default `gpt-5.6`)
-- `GPT4_MODEL` (default `gpt-4.1`)
-- `GPT3_MODEL` (default `gpt-3.5-turbo`)
 - `CLAUDE_MODEL` (default `claude-sonnet-5`)
-- `GROK_MODEL` (default `grok-4.7`)
 - `QWEN_MODEL` (default `qwen-plus`)
 - `META_MODEL` (default `muse-spark-1.3`)
+- `META_MUSE_MODEL` (default `muse-wonder-1.0`)
+- `NVIDIA_MODEL` (default `meta/llama-3.3-70b-instruct`)
 - `DEEPSEEK_MODEL` (default `deepseek-flash`)
 
-The exact model IDs and availability depend on each provider account and may change. Override defaults if your account uses different model IDs. Each search sends a request to every configured model; API providers may charge for usage. Get a parent/guardian's help before enabling paid API billing or adding billing details.
+Model availability depends on each provider account and may change. Each search sends requests to configured models; API providers may charge for usage. Ask a parent/guardian to help review provider terms and any billing before enabling paid API usage.
 
-## Contributors that cannot be called as web AI models
-- Google Assistant: no general-purpose public answer-generation API for this website workflow.
-- Siri (iOS): Siri integrations use Apple-platform app intents; a website cannot invoke Siri as a hosted text model.
-
-These two are clearly shown as unavailable, not falsely reported as connected.
+## Contributors
+- DeepMind is represented through the Gemini API because Gemini is a Google DeepMind model family. GSearch does not send a duplicate second request or pretend it is a separate API.
+- Siri and Google Assistant are not included.
 
 ## API
-- `POST /api/search` runs all configured model contributors in parallel.
+- `POST /api/search` runs configured model contributors in parallel.
 - `GET /api/providers` reports which credentials/endpoints are configured without exposing secret values.
 
-No API keys belong in `index.html` or this repository.
+A configured key does not prove the provider is working; verify with a real API request. No API keys belong in `index.html` or this repository.
