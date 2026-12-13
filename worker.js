@@ -1,19 +1,18 @@
 const PROVIDERS = [
  {name:"Claude",key:"ANTHROPIC_API_KEY",kind:"anthropic",modelEnv:"CLAUDE_MODEL",model:"claude-sonnet-5"},
  {name:"GPT",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT_MODEL",model:"gpt-6.1-sol"},
- {name:"Grok",key:"XAI_API_KEY",kind:"openai-compatible",url:"https://api.x.ai/v1/chat/completions",modelEnv:"GROK_MODEL",model:"grok-4.7"},
  {name:"Qwen",key:"DASHSCOPE_API_KEY",kind:"openai-compatible",urlEnv:"QWEN_API_URL",modelEnv:"QWEN_MODEL",model:"qwen-plus"},
  {name:"Meta AI",key:"META_MODEL_API_KEY",kind:"openai-compatible",url:"https://api.meta.ai/v1/chat/completions",modelEnv:"META_MODEL",model:"muse-spark-1.3"},
+ {name:"Meta Muse",key:"META_MODEL_API_KEY",kind:"openai-compatible",url:"https://api.meta.ai/v1/chat/completions",modelEnv:"META_MUSE_MODEL",model:"muse-wonder-1.0"},
+ {name:"NVIDIA AI 1",key:"NVIDIA_API_KEY",kind:"openai-compatible",url:"https://integrate.api.nvidia.com/v1/chat/completions",modelEnv:"NVIDIA_MODEL",model:"meta/llama-3.3-70b-instruct"},
  {name:"DeepSeek",key:"DEEPSEEK_API_KEY",kind:"openai-compatible",url:"https://api.deepseek.com/chat/completions",modelEnv:"DEEPSEEK_MODEL",model:"deepseek-flash"},
- {name:"GPT-5",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT5_MODEL",model:"gpt-5.6"},
- {name:"GPT-4",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT4_MODEL",model:"gpt-4.1"},
- {name:"GPT-3",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT3_MODEL",model:"gpt-3.5-turbo"}
+ {name:"GPT-5",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT5_MODEL",model:"gpt-5.6"}
 ];
 export default {
  async fetch(request,env) {
   const url=new URL(request.url);
   if(url.pathname==="/api/search"&&request.method==="POST")return handleSearch(request,env);
-  if(url.pathname==="/api/providers"&&request.method==="GET")return json({providers:PROVIDERS.map(p=>({name:p.name,configured:Boolean(env[p.key]&&(!p.urlEnv||env[p.urlEnv]))})).concat([{name:"Gemini",configured:Boolean(env.GEMINI_API_KEY)},{name:"Google Assistant",configured:false,available:false},{name:"Siri (iOS)",configured:false,available:false}])});
+  if(url.pathname==="/api/providers"&&request.method==="GET")return json({providers:PROVIDERS.map(p=>({name:p.name,configured:Boolean(env[p.key]&&(!p.urlEnv||env[p.urlEnv]) )})).concat([{name:"Gemini",configured:Boolean(env.GEMINI_API_KEY)},{name:"DeepMind",configured:Boolean(env.GEMINI_API_KEY),aliasOf:"Gemini"}])});
   if(env.ASSETS)return env.ASSETS.fetch(request);
   if(url.pathname==="/"||url.pathname==="/index.html")return new Response("GSearch assets are not configured. Bind index.html as ASSETS in Cloudflare.",{headers:{"content-type":"text/plain;charset=UTF-8"}});
   return new Response("Not found",{status:404});
@@ -28,14 +27,13 @@ async function handleSearch(request,env){
   jobs.push(callGemini(env,prompt));
   const settled=await Promise.all(jobs);
   const contributors=settled.map(x=>({name:x.name,status:x.status,text:x.text||"",error:x.error||""}));
+  const gemini=settled.find(x=>x.name==="Gemini");
+  const deepmind=gemini?.status==="Connected"
+   ? {name:"DeepMind",status:"Shared Gemini connection",text:"Google DeepMind's Gemini model is represented by the Gemini response above. It is not called a second time."}
+   : {name:"DeepMind",status:"Uses Gemini connection",text:"Google DeepMind's Gemini models are accessed through the Gemini API. Configure GEMINI_API_KEY to enable this contributor."};
   const successful=contributors.filter(x=>x.status==="Connected"&&x.text);
   const overview=successful.length?successful.map(x=>x.name+": "+x.text).join("\n\n"):"No AI provider returned a response. Add the required Cloudflare secrets and check each provider's model access.";
-  const gemini=settled.find(x=>x.name==="Gemini");
-  const unavailable=[
-   {name:"Google Assistant",status:"Not available",text:"Google does not provide a general-purpose Assistant answer API for this website integration."},
-   {name:"Siri (iOS)",status:"Not available",text:"Siri integrations are built for Apple-platform app intents; a website cannot call Siri as a text-generation model."}
-  ];
-  return json({overview,sources:gemini?.sources||[],contributors:[...contributors,...unavailable]});
+  return json({overview,sources:gemini?.sources||[],contributors:[...contributors,deepmind]});
  }catch(e){return json({error:e.message||"Unexpected server error."},500)}
 }
 async function callProvider(p,env,prompt){
