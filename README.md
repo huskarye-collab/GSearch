@@ -9,7 +9,7 @@ Required secrets for all API-capable contributors:
 - `GEMINI_API_KEY` — Gemini + Google Search grounding; DeepMind is represented by this same Gemini response, not a duplicate call
 - `OPENAI_API_KEY` — GPT and GPT-5
 - `MISTRAL_API_KEY` — Mistral AI
-- `CEREBRAS_API_KEY` — Cerebras (GPT-OSS 120B)
+- `FIREWORKS_API_KEY` — Fireworks AI (Llama 3.1 8B Instruct)
 - `DEEPSEEK_API_KEY` — DeepSeek
 - `META_MODEL_API_KEY` — Meta AI (Muse Spark) and Meta Muse (Muse Wonder)
 - `NVIDIA_API_KEY` — NVIDIA AI 1 via NVIDIA NIM
@@ -17,7 +17,7 @@ Required secrets for all API-capable contributors:
 Optional model overrides:
 - `GPT_MODEL` (default `gpt-6.1-sol`)
 - `GPT5_MODEL` (default `gpt-5.6`)
-- `CEREBRAS_MODEL` (default `gpt-oss-120b`)
+- `FIREWORKS_MODEL` (default `accounts/fireworks/models/llama-v3p1-8b-instruct`)
 - `META_MODEL` (default `muse-spark-1.3`)
 - `META_MUSE_MODEL` (default `muse-wonder-1.0`)
 - `NVIDIA_MODEL` (default `meta/llama-3.3-70b-instruct`)
@@ -27,7 +27,7 @@ Model availability depends on each provider account and may change. Each search 
 
 ## Contributors
 - DeepMind is represented through the Gemini API because Gemini is a Google DeepMind model family. GSearch does not send a duplicate second request or pretend it is a separate API.
-- Mistral replaces Claude, and Cerebras replaces Groq. Soude, Siri, and Google Assistant are not included.
+- Mistral replaces Claude, and Fireworks AI replaces Cerebras. Soude, Siri, and Google Assistant are not included.
 
 ## Mistral
 - Uses the official Mistral chat-completions endpoint with the `mistral-large-latest` model by default. See [Mistral's API documentation](https://docs.mistral.ai/api/endpoint/chat).
