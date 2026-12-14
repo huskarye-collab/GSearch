@@ -1,7 +1,7 @@
 const PROVIDERS = [
  {name:"GPT",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT_MODEL",model:"gpt-6.1-sol"},
  {name:"Mistral",key:"MISTRAL_API_KEY",kind:"openai-compatible",url:"https://api.mistral.ai/v1/chat/completions",modelEnv:"MISTRAL_MODEL",model:"mistral-large-latest"},
- {name:"Groq",key:"GROQ_API_KEY",kind:"openai-compatible",url:"https://api.groq.com/openai/v1/chat/completions",modelEnv:"GROQ_MODEL",model:"openai/gpt-oss-120b"},
+ {name:"Cerebras",key:"CEREBRAS_API_KEY",kind:"openai-compatible",url:"https://api.cerebras.ai/v1/chat/completions",modelEnv:"CEREBRAS_MODEL",model:"gpt-oss-120b"},
  {name:"Meta AI",key:"META_MODEL_API_KEY",kind:"openai-compatible",url:"https://api.meta.ai/v1/chat/completions",modelEnv:"META_MODEL",model:"muse-spark-1.3"},
  {name:"Meta Muse",key:"META_MODEL_API_KEY",kind:"openai-compatible",url:"https://api.meta.ai/v1/chat/completions",modelEnv:"META_MUSE_MODEL",model:"muse-wonder-1.0"},
  {name:"NVIDIA AI 1",key:"NVIDIA_API_KEY",kind:"openai-compatible",url:"https://integrate.api.nvidia.com/v1/chat/completions",modelEnv:"NVIDIA_MODEL",model:"meta/llama-3.3-70b-instruct"},
