@@ -9,15 +9,14 @@ Required secrets for all API-capable contributors:
 - `GEMINI_API_KEY` — Gemini + Google Search grounding; DeepMind is represented by this same Gemini response, not a duplicate call
 - `OPENAI_API_KEY` — GPT and GPT-5
 - `MISTRAL_API_KEY` — Mistral AI
-- `DASHSCOPE_API_KEY` — Qwen
-- `QWEN_API_URL` — normal text variable containing your DashScope/Model Studio compatible-mode chat-completions URL
+- `GROQ_API_KEY` — Groq (GPT-OSS 120B)
 - `META_MODEL_API_KEY` — Meta AI (Muse Spark) and Meta Muse (Muse Wonder)
 - `NVIDIA_API_KEY` — NVIDIA AI 1 via NVIDIA NIM
 
 Optional model overrides:
 - `GPT_MODEL` (default `gpt-6.1-sol`)
 - `GPT5_MODEL` (default `gpt-5.6`)
-- `QWEN_MODEL` (default `qwen-plus`)
+- `GROQ_MODEL` (default `openai/gpt-oss-120b`)
 - `META_MODEL` (default `muse-spark-1.3`)
 - `META_MUSE_MODEL` (default `muse-wonder-1.0`)
 - `NVIDIA_MODEL` (default `meta/llama-3.3-70b-instruct`)
@@ -27,7 +26,7 @@ Model availability depends on each provider account and may change. Each search 
 
 ## Contributors
 - DeepMind is represented through the Gemini API because Gemini is a Google DeepMind model family. GSearch does not send a duplicate second request or pretend it is a separate API.
-- Mistral replaces Claude. Soude, Siri, and Google Assistant are not included.
+- Mistral replaces Claude, and Groq replaces Qwen. Soude, Siri, and Google Assistant are not included.
 
 ## Mistral
 - Uses the official Mistral chat-completions endpoint with the `mistral-large-latest` model by default. See [Mistral's API documentation](https://docs.mistral.ai/api/endpoint/chat).
