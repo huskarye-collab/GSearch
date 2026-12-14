@@ -1,7 +1,7 @@
 const PROVIDERS = [
  {name:"GPT",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT_MODEL",model:"gpt-6.1-sol"},
  {name:"Mistral",key:"MISTRAL_API_KEY",kind:"openai-compatible",url:"https://api.mistral.ai/v1/chat/completions",modelEnv:"MISTRAL_MODEL",model:"mistral-large-latest"},
- {name:"Fireworks AI",key:"FIREWORKS_API_KEY",kind:"openai-compatible",url:"https://api.fireworks.ai/inference/v1/chat/completions",modelEnv:"FIREWORKS_MODEL",model:"accounts/fireworks/models/llama-v3p1-8b-instruct"},
+ {name:"Together AI",key:"TOGETHER_API_KEY",kind:"openai-compatible",url:"https://api.together.xyz/v1/chat/completions",modelEnv:"TOGETHER_MODEL",model:"meta-llama/Llama-3.3-70B-Instruct-Turbo"},
  {name:"Meta AI",key:"META_MODEL_API_KEY",kind:"openai-compatible",url:"https://api.meta.ai/v1/chat/completions",modelEnv:"META_MODEL",model:"muse-spark-1.3"},
  {name:"Meta Muse",key:"META_MODEL_API_KEY",kind:"openai-compatible",url:"https://api.meta.ai/v1/chat/completions",modelEnv:"META_MUSE_MODEL",model:"muse-wonder-1.0"},
  {name:"NVIDIA AI 1",key:"NVIDIA_API_KEY",kind:"openai-compatible",url:"https://integrate.api.nvidia.com/v1/chat/completions",modelEnv:"NVIDIA_MODEL",model:"meta/llama-3.3-70b-instruct"},
