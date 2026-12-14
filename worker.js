@@ -1,5 +1,5 @@
 const PROVIDERS = [
- {name:"Claude",key:"ANTHROPIC_API_KEY",kind:"anthropic",modelEnv:"CLAUDE_MODEL",model:"claude-sonnet-5"},
+ {name:"Soude",key:"",kind:"soude"},
  {name:"GPT",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT_MODEL",model:"gpt-6.1-sol"},
  {name:"Qwen",key:"DASHSCOPE_API_KEY",kind:"openai-compatible",urlEnv:"QWEN_API_URL",modelEnv:"QWEN_MODEL",model:"qwen-plus"},
  {name:"Meta AI",key:"META_MODEL_API_KEY",kind:"openai-compatible",url:"https://api.meta.ai/v1/chat/completions",modelEnv:"META_MODEL",model:"muse-spark-1.3"},
@@ -12,7 +12,8 @@ export default {
  async fetch(request,env) {
   const url=new URL(request.url);
   if(url.pathname==="/api/search"&&request.method==="POST")return handleSearch(request,env);
-  if(url.pathname==="/api/providers"&&request.method==="GET")return json({providers:PROVIDERS.map(p=>({name:p.name,configured:Boolean(env[p.key]&&(!p.urlEnv||env[p.urlEnv]) )})).concat([{name:"Gemini",configured:Boolean(env.GEMINI_API_KEY)},{name:"DeepMind",configured:Boolean(env.GEMINI_API_KEY),aliasOf:"Gemini"}])});
+  if(url.pathname==="/api/soude"&&request.method==="POST")return handleSoude(request,env);
+  if(url.pathname==="/api/providers"&&request.method==="GET")return json({providers:PROVIDERS.map(p=>({name:p.name,configured:p.kind==="soude"?Boolean(env.GEMINI_API_KEY&&env.OPENAI_API_KEY):Boolean(env[p.key]&&(!p.urlEnv||env[p.urlEnv]) )})).concat([{name:"Gemini",configured:Boolean(env.GEMINI_API_KEY)},{name:"DeepMind",configured:Boolean(env.GEMINI_API_KEY),aliasOf:"Gemini"}])});
   if(env.ASSETS)return env.ASSETS.fetch(request);
   if(url.pathname==="/"||url.pathname==="/index.html")return new Response("GSearch assets are not configured. Bind index.html as ASSETS in Cloudflare.",{headers:{"content-type":"text/plain;charset=UTF-8"}});
   return new Response("Not found",{status:404});
@@ -23,7 +24,7 @@ async function handleSearch(request,env){
   const body=await request.json(),query=String(body.query||"").trim().slice(0,1000);
   if(!query)return json({error:"Enter a search query."},400);
   const prompt="You are contributing to a multi-model search overview. Answer the user's search query accurately and concisely. Clearly state uncertainty and do not invent sources. Query: "+query;
-  const jobs=PROVIDERS.map(p=>callProvider(p,env,prompt));
+  const jobs=PROVIDERS.map(p=>p.kind==="soude"?callSoude(env,prompt):callProvider(p,env,prompt));
   jobs.push(callGemini(env,prompt));
   const settled=await Promise.all(jobs);
   const contributors=settled.map(x=>({name:x.name,status:x.status,text:x.text||"",error:x.error||""}));
@@ -35,6 +36,31 @@ async function handleSearch(request,env){
   const overview=successful.length?successful.map(x=>x.name+": "+x.text).join("\n\n"):"No AI provider returned a response. Add the required Cloudflare secrets and check each provider's model access.";
   return json({overview,sources:gemini?.sources||[],contributors:[...contributors,deepmind]});
  }catch(e){return json({error:e.message||"Unexpected server error."},500)}
+}
+
+async function handleSoude(request,env){
+ try{
+  const body=await request.json(),query=String(body.query||"").trim().slice(0,2000);
+  if(!query)return json({error:"Enter a question for Soude."},400);
+  const result=await callSoude(env,"Answer this question helpfully and accurately. Question: "+query);
+  return json({name:"Soude",...result});
+ }catch(e){return json({error:e.message||"Soude request failed."},500)}
+}
+async function callSoude(env,prompt){
+ if(!env.GEMINI_API_KEY||!env.OPENAI_API_KEY)return {status:"Needs API secrets",error:"Soude needs both GEMINI_API_KEY and OPENAI_API_KEY in Cloudflare."};
+ const [g,o]=await Promise.all([
+  callGemini(env,prompt),
+  callProvider({name:"OpenAI",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT_MODEL",model:"gpt-6.1-sol"},env,prompt)
+ ]);
+ if(g.status!=="Connected"&&o.status!=="Connected")return {status:"Provider error",error:"Gemini: "+(g.error||g.status)+"; OpenAI: "+(o.error||o.status)};
+ const synthesis="You are Soude, a helpful AI assistant. Combine the following independent drafts into one clear, accurate answer. Resolve disagreements cautiously, do not invent facts or sources, and mention uncertainty when needed.\n\nQuestion and prompt:\n"+prompt+"\n\nGemini draft:\n"+(g.text||"Unavailable") +"\n\nOpenAI draft:\n"+(o.text||"Unavailable");
+ let finalText="";
+ try{
+  const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+env.OPENAI_API_KEY},body:JSON.stringify({model:env.SOUDE_SYNTHESIS_MODEL||env.GPT_MODEL||"gpt-6.1-sol",input:synthesis,max_output_tokens:900})});
+  const d=await r.json();
+  if(r.ok)finalText=d.output_text||(d.output||[]).flatMap(x=>x.content||[]).map(x=>x.text||"").join("\n");
+ }catch(e){}
+ return {status:"Connected",text:finalText||[g.text&&"Gemini perspective:\n"+g.text,o.text&&"OpenAI perspective:\n"+o.text].filter(Boolean).join("\n\n"),sources:g.sources||[],engines:{gemini:g.status,openai:o.status}};
 }
 async function callProvider(p,env,prompt){
  const key=env[p.key];if(!key)return {name:p.name,status:"Needs API secret",error:"Add "+p.key+" in Cloudflare Worker secrets."};
