@@ -7,7 +7,6 @@ Deploy this Worker with the `ASSETS` binding serving `index.html`. Add API crede
 
 Required secrets for all API-capable contributors:
 - `GEMINI_API_KEY` — Gemini + Google Search grounding; DeepMind is represented by this same Gemini response, not a duplicate call
-- `SOUDE` — Soude combines Gemini + OpenAI; it uses the existing `GEMINI_API_KEY` and `OPENAI_API_KEY`, not a separate provider key
 - `OPENAI_API_KEY` — GPT and GPT-5
 - `DASHSCOPE_API_KEY` — Qwen
 - `QWEN_API_URL` — normal text variable containing your DashScope/Model Studio compatible-mode chat-completions URL
@@ -15,7 +14,6 @@ Required secrets for all API-capable contributors:
 - `NVIDIA_API_KEY` — NVIDIA AI 1 via NVIDIA NIM
 
 Optional model overrides:
-- `SOUDE_SYNTHESIS_MODEL` (optional; defaults to `GPT_MODEL` or `gpt-6.1-sol`)
 - `GPT_MODEL` (default `gpt-6.1-sol`)
 - `GPT5_MODEL` (default `gpt-5.6`)
 - `CLAUDE_MODEL` (default `claude-sonnet-5`)
@@ -29,7 +27,7 @@ Model availability depends on each provider account and may change. Each search 
 
 ## Contributors
 - DeepMind is represented through the Gemini API because Gemini is a Google DeepMind model family. GSearch does not send a duplicate second request or pretend it is a separate API.
-- Claude, Siri, and Google Assistant are not included.
+- Claude, Soude, Siri, and Google Assistant are not included.
 
 ## API
 - `POST /api/search` runs configured model contributors in parallel.
