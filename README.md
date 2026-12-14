@@ -10,6 +10,7 @@ Required secrets for all API-capable contributors:
 - `OPENAI_API_KEY` — GPT and GPT-5
 - `MISTRAL_API_KEY` — Mistral AI
 - `GROQ_API_KEY` — Groq (GPT-OSS 120B)
+- `DEEPSEEK_API_KEY` — DeepSeek
 - `META_MODEL_API_KEY` — Meta AI (Muse Spark) and Meta Muse (Muse Wonder)
 - `NVIDIA_API_KEY` — NVIDIA AI 1 via NVIDIA NIM
 
