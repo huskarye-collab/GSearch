@@ -1,7 +1,9 @@
 const PROVIDERS = [
  {name:"GPT",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT_MODEL",model:"gpt-6.1-sol"},
  {name:"Mistral",key:"MISTRAL_API_KEY",kind:"openai-compatible",url:"https://api.mistral.ai/v1/chat/completions",modelEnv:"MISTRAL_MODEL",model:"mistral-large-latest"},
- {name:"Together AI",key:"TOGETHER_API_KEY",kind:"openai-compatible",url:"https://api.together.xyz/v1/chat/completions",modelEnv:"TOGETHER_MODEL",model:"meta-llama/Llama-3.3-70B-Instruct-Turbo"},
+ {name:"Cloudflare Workers AI",kind:"cloudflare-ai",model:"@cf/zai-org/glm-4.7-flash"},
+ {name:"OpenRouter",key:"OPENROUTER_API_KEY",kind:"openai-compatible",url:"https://openrouter.ai/api/v1/chat/completions",modelEnv:"OPENROUTER_MODEL",model:"openrouter/free"},
+ {name:"Cohere",key:"COHERE_API_KEY",kind:"cohere",url:"https://api.cohere.com/v2/chat",modelEnv:"COHERE_MODEL",model:"command-r7b-12-2024"},
  {name:"Meta AI",key:"META_MODEL_API_KEY",kind:"openai-compatible",url:"https://api.meta.ai/v1/chat/completions",modelEnv:"META_MODEL",model:"muse-spark-1.3"},
  {name:"Meta Muse",key:"META_MODEL_API_KEY",kind:"openai-compatible",url:"https://api.meta.ai/v1/chat/completions",modelEnv:"META_MUSE_MODEL",model:"muse-wonder-1.0"},
  {name:"NVIDIA AI 1",key:"NVIDIA_API_KEY",kind:"openai-compatible",url:"https://integrate.api.nvidia.com/v1/chat/completions",modelEnv:"NVIDIA_MODEL",model:"meta/llama-3.3-70b-instruct"},
@@ -12,7 +14,7 @@ export default {
  async fetch(request,env) {
   const url=new URL(request.url);
   if(url.pathname==="/api/search"&&request.method==="POST")return handleSearch(request,env);
-  if(url.pathname==="/api/providers"&&request.method==="GET")return json({providers:PROVIDERS.map(p=>({name:p.name,configured:p.kind==="soude"?Boolean(env.GEMINI_API_KEY&&env.OPENAI_API_KEY):Boolean(env[p.key]&&(!p.urlEnv||env[p.urlEnv]) )})).concat([{name:"Gemini",configured:Boolean(env.GEMINI_API_KEY)},{name:"DeepMind",configured:Boolean(env.GEMINI_API_KEY),aliasOf:"Gemini"}])});
+  if(url.pathname==="/api/providers"&&request.method==="GET")return json({providers:PROVIDERS.map(p=>({name:p.name,configured:p.kind==="cloudflare-ai"?Boolean(env.AI):Boolean(env[p.key]&&(!p.urlEnv||env[p.urlEnv]) )})).concat([{name:"Gemini",configured:Boolean(env.GEMINI_API_KEY)},{name:"DeepMind",configured:Boolean(env.GEMINI_API_KEY),aliasOf:"Gemini"}])});
   if(env.ASSETS)return env.ASSETS.fetch(request);
   if(url.pathname==="/"||url.pathname==="/index.html")return new Response("GSearch assets are not configured. Bind index.html as ASSETS in Cloudflare.",{headers:{"content-type":"text/plain;charset=UTF-8"}});
   return new Response("Not found",{status:404});
@@ -38,11 +40,18 @@ async function handleSearch(request,env){
 }
 
 async function callProvider(p,env,prompt){
- const key=env[p.key];if(!key)return {name:p.name,status:"Needs API secret",error:"Add "+p.key+" in Cloudflare Worker secrets."};
+ const key=env[p.key];if(p.kind!=="cloudflare-ai"&&!key)return {name:p.name,status:"Needs API secret",error:"Add "+p.key+" in Cloudflare Worker secrets."};
  try{
   const model=env[p.modelEnv]||p.model;
   let response,data,text;
-  if(p.kind==="anthropic"){
+  if(p.kind==="cloudflare-ai"){
+   if(!env.AI)return {name:p.name,status:"Needs AI binding",error:"Add the Cloudflare AI binding named AI to this Worker."};
+   const result=await env.AI.run(model,{messages:[{role:"user",content:prompt}]});
+   text=result.response||result.result||"";
+  }else if(p.kind==="cohere"){
+   response=await fetch("https://api.cohere.com/v2/chat",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+key},body:JSON.stringify({model,messages:[{role:"user",content:prompt}],max_tokens:500})});
+   data=await response.json();text=(data.message?.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("\n");
+  }else if(p.kind==="anthropic"){
    response=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01"},body:JSON.stringify({model,max_tokens:500,messages:[{role:"user",content:prompt}]})});
    data=await response.json();text=(data.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("\n");
   }else if(p.kind==="openai"){
@@ -55,7 +64,7 @@ async function callProvider(p,env,prompt){
    response=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+key},body:JSON.stringify({model,messages:[{role:"user",content:prompt}],max_tokens:500})});
    data=await response.json();text=data.choices?.[0]?.message?.content||"";
   }
-  if(!response.ok)return {name:p.name,status:"API error",error:data.error?.message||data.error?.type||("HTTP "+response.status)};
+  if(response&&!response.ok)return {name:p.name,status:"API error",error:data.error?.message||data.error?.type||("HTTP "+response.status)};
   return {name:p.name,status:text?"Connected":"Empty response",text:text||"The provider returned no text."};
  }catch(e){return {name:p.name,status:"Connection error",error:e.message}}
 }
