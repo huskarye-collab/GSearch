@@ -4,7 +4,6 @@ const PROVIDERS = [
  {name:"Cloudflare Workers AI",kind:"cloudflare-ai",model:"@cf/zai-org/glm-4.7-flash"},
  {name:"OpenRouter",key:"OPENROUTER_API_KEY",kind:"openai-compatible",url:"https://openrouter.ai/api/v1/chat/completions",modelEnv:"OPENROUTER_MODEL",model:"openrouter/free"},
  {name:"Cohere",key:"COHERE_API_KEY",kind:"cohere",url:"https://api.cohere.com/v2/chat",modelEnv:"COHERE_MODEL",model:"command-r7b-12-2024"},
- {name:"Kilo AI Gateway",key:"KILO_API_KEY",kind:"openai-compatible",url:"https://ai-gateway.kilo.ai/api/v1/chat/completions",modelEnv:"KILO_MODEL",model:"kilo-auto/free"},
  {name:"NVIDIA AI 1",key:"NVIDIA_API_KEY",kind:"openai-compatible",url:"https://integrate.api.nvidia.com/v1/chat/completions",modelEnv:"NVIDIA_MODEL",model:"meta/llama-3.3-70b-instruct"},
  {name:"DeepSeek",key:"DEEPSEEK_API_KEY",kind:"openai-compatible",url:"https://api.deepseek.com/chat/completions",modelEnv:"DEEPSEEK_MODEL",model:"deepseek-flash"},
  {name:"GPT-5",key:"OPENAI_API_KEY",kind:"openai",modelEnv:"GPT5_MODEL",model:"gpt-5.6"}
